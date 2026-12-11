@@ -302,3 +302,7 @@ Desafío gratis "Ordená las finanzas de tu negocio de forma simple", jueves 17/
 - Setters (IDs de GHL): Tomás Mórtola `RYQkQp4ePHetu333HZA0`, Carola Damato `AlC0z8zwdCBWwj87uuUw`, María Eugenia Soliz `yM3F5Y4rYbuT5tGmqeKl`, Ignacio Joaquín Irusta `JfNbRWZq1Wn6DfYOYbYF`, Nahuel Iasci `BRNLQYAp1Adrg4I24VVM` y Carol Garay `m9luPSzHb2hAo2PlMhcW`.
 - Campo de GHL nuevo: "Desafío 17/12 - Facturación mensual" (`uc4d2x5afycmRHoETitL`, texto). Etiquetas nuevas: `desafio 17-12-2026 - registrado` y `... - clic grupo`.
 - Pruebas: `node --test tests/desafio.test.mjs`. En `tests/` fallan `communities`, `crm` y `registration-history` también en `main` (no dependen de este cambio).
+
+## Rotacion por menor carga (desafio 17/12)
+Opcional. Con LAUNCH_SLOT_BASELINE (carga inicial por slot, ej. 5,5,5,5,5,164) y server/launch-balance-schema.sql aplicado, /api/launch-turn reparte al setter con menos carga y reincorpora solo al que va atras cuando se equipara. Sin la variable no cambia nada.
+
