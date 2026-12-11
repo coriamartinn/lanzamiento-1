@@ -127,3 +127,14 @@ test('lookupPhone: el mismo número escrito de distintas formas da el que guarda
   assert.equal(lookupPhone('+598 94 123 456'), '+59894123456');
   for (const bad of ['invalid', '123', '', 'a@b.com', '+54 11']) assert.equal(lookupPhone(bad), '', bad);
 });
+
+test('redirect: contacto viejo con «registrado» y sin clic se re-etiqueta una sola vez para re-disparar la rotación', async () => {
+  const calls = [];
+  const mk = tags => createDesafioWhatsappHandler({ env, call: async (p, b, m = 'POST') => { calls.push([m, b?.tags]); return m === 'GET' ? { contact: { locationId: 'LOC', tags } } : {}; } });
+  let r = res(); await mk([DESAFIO_REGISTERED_TAG])({ method: 'GET', query: { id: 'AbC123xyz456QWE789ab' } }, r);
+  assert.equal(r.location, COMMUNITY_INVITE_URL);
+  assert.deepEqual(calls.map(c => c[0]), ['GET', 'DELETE', 'POST']);
+  calls.length = 0;
+  r = res(); await mk([DESAFIO_REGISTERED_TAG, DESAFIO_GROUP_CLICK_TAG])({ method: 'GET', query: { id: 'AbC123xyz456QWE789ab' } }, r);
+  assert.deepEqual(calls.map(c => c[0]), ['GET', 'POST']);
+});

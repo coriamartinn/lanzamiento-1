@@ -17,6 +17,13 @@ export function createDesafioWhatsappHandler({ env = process.env, call = crmClie
         try {
           const { contact } = await call(`/contacts/${id}`, undefined, 'GET');
           if (contact && (!env.GHL_LOCATION_ID || contact.locationId === env.GHL_LOCATION_ID)) {
+            // Contacto viejo que ya tiene «registrado»: GHL no dispara el flujo al re-agregar una
+            // etiqueta presente. Se la quita y se la vuelve a poner, solo en el primer clic de este
+            // desafío (sin «clic grupo»), para que pase por la rotación una sola vez.
+            const tags = Array.isArray(contact.tags) ? contact.tags : [];
+            if (tags.includes(DESAFIO_REGISTERED_TAG) && !tags.includes(DESAFIO_GROUP_CLICK_TAG)) {
+              await call(`/contacts/${id}/tags`, { tags: [DESAFIO_REGISTERED_TAG] }, 'DELETE');
+            }
             await call(`/contacts/${id}/tags`, { tags: [DESAFIO_REGISTERED_TAG, DESAFIO_GROUP_CLICK_TAG] });
           }
         } catch (e) { console.warn('Redirect signal failed:', e.message); } // nunca bloquea el acceso al grupo

@@ -40,3 +40,19 @@ test('launch Discord jobs publish and consume the November reservation, not Octo
   assert.equal(options.registrationTag,DESAFIO_REGISTERED_TAG);
   await assert.rejects(processor({...message,campaignId:'unknown'}),/INVALID_QUEUE_MESSAGE/);
 });
+
+test('launch baseline reserves least-load slots and is validated',async()=>{
+  const {launchBaseline}=await import('../server/launch-routing.js');
+  assert.equal(launchBaseline({}),null);
+  assert.deepEqual(launchBaseline({LAUNCH_SLOT_BASELINE:'0,0,0,0,0,164'}),[0,0,0,0,0,164]);
+  assert.throws(()=>launchBaseline({LAUNCH_SLOT_BASELINE:'0,0,0'}),/INVALID_LAUNCH_BASELINE/);
+  assert.throws(()=>launchBaseline({LAUNCH_SLOT_BASELINE:'0,0,0,0,0,-1'}),/INVALID_LAUNCH_BASELINE/);
+  const reservations=[];
+  const service=createLaunchRoutingService({
+    config:{key:'test',turnFieldId:'turnfield000001',baseline:[0,0,0,0,0,164]},
+    store:{reserve:async args=>{reservations.push(args);return {slot:1};}},
+    fetchImpl:async(url,options)=>({ok:true,json:async()=>options.method==='PUT'?{}:{contact:{id:'contactlaunch001',locationId:LOCATION_ID,tags:[DESAFIO_REGISTERED_TAG]}}}),
+  });
+  await service.reserveTurn('contactlaunch001',6);
+  assert.deepEqual(reservations,[{campaignId:LAUNCH_CAMPAIGN_ID,contactId:'contactlaunch001',totalSetters:6,baseline:[0,0,0,0,0,164]}]);
+});
