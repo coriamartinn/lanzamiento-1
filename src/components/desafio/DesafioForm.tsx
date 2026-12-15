@@ -4,6 +4,7 @@ import { PAISES, RANGOS, telE164 } from "@/copy/desafio";
 import { submitDesafio } from "@/lib/desafio";
 import { captureAttribution } from "@/lib/attribution";
 import { trackCheckoutStart, trackDesafioLead } from "@/lib/pixel";
+import { isDesafioMetaQualified } from "@/lib/qualification";
 
 const DESTINO = "/gracias";
 
@@ -44,8 +45,8 @@ const DesafioForm = () => {
       setBusy(false);
       return;
     }
-    // Meta: todos los registros cuentan como calificados hasta definir prioridad por rango.
-    trackDesafioLead(true, { name: nom, email: "", phone: e164 });
+    // Meta: Lead sale para todos; SubmitApplication solo si factura entre $5M y $50M (ver qualification.ts).
+    trackDesafioLead(isDesafioMetaQualified(fact), { name: nom, email: "", phone: e164 });
     // Se conservan las UTM en la página de gracias.
     const qs = new URLSearchParams(captureAttribution());
     navigate(qs.toString() ? `${DESTINO}?${qs}` : DESTINO);

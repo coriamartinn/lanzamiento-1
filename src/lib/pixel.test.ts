@@ -38,3 +38,8 @@ it('desafio: un no calificado no dispara SubmitApplication',async()=>{
  pixel.trackDesafioLead(false);pixel.trackGroupJoinClick();
  expect(tracked()).toEqual(['Lead','Subscribe']);
 });
+it('desafio: califica de $5M a $50M; menos, mas de $50M o "prefiero no decirlo" no',async()=>{
+ const {isDesafioMetaQualified}=await import('./qualification');
+ for(const v of ['5M-10M','10M-30M','30M-50M']) expect(isDesafioMetaQualified(v)).toBe(true);
+ for(const v of ['lt500k','500k-1M','1M-3M','3M-5M','gt50M','prefiero-no-decirlo']) expect(isDesafioMetaQualified(v)).toBe(false);
+});
