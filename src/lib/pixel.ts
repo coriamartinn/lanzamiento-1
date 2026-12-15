@@ -163,6 +163,82 @@ export const trackWhatsappClick = (qualified: boolean) => {
   if (optimized) fire("SubmitApplication", "app", quality);
 };
 
+// ---------------------------------------------------------------------------
+// DESAFÍO 17/12 (landing + /gracias). Mapa de eventos pedido para la campaña:
+//   InitiateCheckout    primer foco en el formulario o clic en "Quiero reservar mi lugar"
+//                       (una vez por sesión, todos)
+//   Lead                registro guardado con éxito (/api/desafio-register OK), todos
+//   CompleteRegistration  al cargar /gracias, todos
+//   Subscribe           clic en "Entrar al grupo de WhatsApp", todos
+//   SubmitApplication   clic en "Entrar al grupo de WhatsApp", solo calificados
+//                       (evento por el que se optimiza la campaña)
+// ---------------------------------------------------------------------------
+
+/** Marca de "ya se disparó en esta sesión" (sessionStorage). Sin almacenamiento, sale igual. */
+const oncePerSession = (key: string): boolean => {
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // sin almacenamiento: queda el límite por carga de página de fire()
+  }
+  return true;
+};
+
+const storedEligibility = (): boolean => {
+  if (metaEligible !== undefined) return metaEligible;
+  try {
+    const saved = sessionStorage.getItem(META_QUALITY_KEY);
+    if (saved !== null) return saved === "true";
+  } catch {
+    // usa el valor por defecto
+  }
+  return true;
+};
+
+/** InitiateCheckout: el visitante empezó a completar el formulario. Una vez por sesión. */
+export const trackCheckoutStart = () => {
+  if (!oncePerSession("fb_ic_2026_12_17")) return;
+  fire("InitiateCheckout", "ic", "no_calificado");
+};
+
+/** Lead: registro guardado. Todos. Guarda los datos para los eventos de /gracias. */
+export const trackDesafioLead = (qualified: boolean, user?: PixelUser) => {
+  metaEligible = qualified;
+  try { sessionStorage.setItem(META_QUALITY_KEY, String(qualified)); } catch { /* Keep the in-memory value. */ }
+  const quality: Quality = qualified ? "calificado" : "no_calificado";
+  if (user) {
+    saveUser(user);
+    try {
+      const digitsOnly = user.phone.replace(/\D/g, "");
+      const first = user.name.trim().split(/\s+/)[0]?.toLowerCase();
+      if (PIXEL_ENABLED && typeof window.fbq === "function") {
+        window.fbq("init", META_PIXEL_ID, {
+          em: user.email.trim().toLowerCase() || undefined,
+          ph: digitsOnly || undefined,
+          fn: first || undefined,
+        });
+      }
+    } catch {
+      // opcional
+    }
+  }
+  fire("Lead", "lead", quality);
+};
+
+/** CompleteRegistration: al cargar /gracias. Todos. */
+export const trackThanksView = () => {
+  fire("CompleteRegistration", "reg", storedEligibility() ? "calificado" : "no_calificado");
+};
+
+/** Clic en "Entrar al grupo de WhatsApp": Subscribe (todos) y SubmitApplication (solo calificados). */
+export const trackGroupJoinClick = () => {
+  const qualified = storedEligibility();
+  const quality: Quality = qualified ? "calificado" : "no_calificado";
+  fire("Subscribe", "sub", quality);
+  if (qualified) fire("SubmitApplication", "app", quality);
+};
+
 export const trackCalendarClick = (qualified: boolean) => {
   fire("ViewContent", "vc", qualified ? "calificado" : "no_calificado");
 };
