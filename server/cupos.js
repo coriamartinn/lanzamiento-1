@@ -1,4 +1,5 @@
 // Contador real de cupos del lanzamiento del Club del Costo.
+// Se sirve desde api/webinar-hub.js (?action=cupos; vercel.json reescribe /api/cupos): el plan Hobby admite 12 funciones como máximo.
 // GET  /api/cupos?v=<visitante>        → números para la landing (y marca al visitante como «viendo»)
 // POST /api/cupos?accion=compra&key=<CUPOS_KEY> → lo llama GHL cuando alguien se suscribe (descuenta un lugar)
 // POST /api/cupos?accion=ajuste&key=<CUPOS_KEY>&vendidos_previos=N → corrige a mano (ej. ventas que no pasaron por GHL)
@@ -156,4 +157,4 @@ async function atender(req) {
 const manejar = async (req) => {
   try { return await atender(req); } catch (e) { console.error('cupos', e.message); return json({ error: 'contador' }, 503); }
 };
-export const GET = manejar, POST = manejar, OPTIONS = manejar;
+export { manejar };
