@@ -334,7 +334,9 @@ function setQuedan(q,anim){q=Math.max(0,q);if(q===quedan)return;quedan=q;
  [].forEach.call(document.querySelectorAll('[data-cupos-pal]'),function(e){e.textContent=q===1?'habilitado':'habilitados'});
  [].forEach.call(bars,function(i){i.style.width=Math.round((TOTAL-q)/TOTAL*100)+'%'});
  var t=document.querySelector('[data-cierre-titulo]');if(t)t.textContent=q===0?'SIN LUGARES AHORA':'PRECIO LANZAMIENTO';}
-var viendoAnt=0;function setViendo(n){[].forEach.call(vws,function(w){var b=w.querySelector('[data-viendo-n]');if(n>=1){if(viendoAnt&&n!==viendoAnt){b.classList.remove('mx-up','mx-down');b.classList.add(n>viendoAnt?'mx-up':'mx-down');setTimeout(function(){b.classList.remove('mx-up','mx-down')},1200)}b.textContent=n;w.hidden=false}else w.hidden=true});viendoAnt=n}
+/* Participantes de la sala: se actualiza a mano, cambiar solo este número. */
+var VIENDO_SALA=986;
+var viendoAnt=0;function setViendo(n){n=VIENDO_SALA;[].forEach.call(vws,function(w){var b=w.querySelector('[data-viendo-n]');if(n>=1){if(viendoAnt&&n!==viendoAnt){b.classList.remove('mx-up','mx-down');b.classList.add(n>viendoAnt?'mx-up':'mx-down');setTimeout(function(){b.classList.remove('mx-up','mx-down')},1200)}b.textContent=n;w.hidden=false}else w.hidden=true});viendoAnt=n}
 function hace(s){return s<60?'hace instantes':s<3600?'hace '+Math.round(s/60)+' min':s<86400?'hace '+Math.round(s/3600)+' h':s<172800?'ayer':'hace '+Math.floor(s/86400)+' días'}
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
 function siguiente(){if(!cola.length){mostrando=false;return}mostrando=true;var x=cola.shift();
