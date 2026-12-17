@@ -375,4 +375,5 @@ if(PREVIA){
  traer();setInterval(traer,15000);
 }
 })();
-</script></body></html>
+</script><script>/* Mide el clic en el botón de pago: evento InitiateCheckout del píxel de Meta (una vez por visita) */
+(function(){var ya=false;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="preapproval_plan_id"]');if(!a||ya||!window.fbq)return;ya=true;fbq('track','InitiateCheckout',{value:49500,currency:'ARS',content_name:'Club del Costo + Acelerator'})},true)})();</script></body></html>

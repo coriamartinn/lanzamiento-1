@@ -99,6 +99,7 @@ async function atender(req) {
   if (req.method === 'POST' && (accion === 'reserva' || ruta.endsWith('/reserva'))) {
     const v = limpio(url.searchParams.get('v'), 24).replace(/[^\w-]/g, ''), ahora = Date.now();
     if (!v) return json({ error: 'visitante' }, 400);
+    await store.set(`clic/${v}`, String(ahora)); // clic único por visitante en «Sí, quiero ser parte» (solo medición)
     if (!(await reservas(store, ahora)).has(v)) await store.set(`r/${ahora}/${v}`, '1');
     return json({ ok: true, minutos: RESERVA_MS / 60000 });
   }
@@ -148,7 +149,8 @@ async function atender(req) {
   // Cada reserva de otra persona también es un aviso, sin nombre: «Alguien acaba de reservar su lugar».
   for (const [quien, t] of res) if (quien !== v) ultimos.push({ id: 'r' + t, reserva: true, hace_seg: Math.round((ahora - t) / 1000) });
   ultimos.sort((a, b) => a.hace_seg - b.hace_seg).splice(8);
-  return json({ ...e, reservados, mi_reserva: res.has(v), viendo, ultimos });
+  const clics = (await store.list({ prefix: 'clic/' })).blobs.length;
+  return json({ ...e, reservados, mi_reserva: res.has(v), viendo, clics, ultimos });
 }
 
 const manejar = async (req) => {
