@@ -361,13 +361,13 @@ function aplicar(d){var abre=d.tanda&&tanda&&d.tanda>tanda;if(d.total)TOTAL=d.to
 /* Tocar «Sí, quiero ser parte» reserva un lugar 15 minutos: descuenta en el momento y, si no paga, se libera solo. */
 var reservado=false,alReservar=function(){};
 if(pago)pago.addEventListener('click',function(e){if(!pago.hasAttribute('href'))return;
- if(!reservado){reservado=true;setQuedan(quedan-1,true);cola.unshift({mio:1});if(!mostrando)siguiente();alReservar()}
+ if(!reservado){reservado=true;cola.unshift({mio:1});if(!mostrando)siguiente();alReservar()}
  if(PREVIA){e.preventDefault();setTimeout(function(){location.href=pagoH},2500)}});
 if(PREVIA){
  var tag=document.createElement('div');tag.className='mx-previa';tag.textContent='Vista previa · datos de ejemplo';document.body.appendChild(tag);
  var ej=[['Nombre','Ciudad'],['Nombre','Provincia']],k=0,vend=0,vi=42;alReservar=function(){setTimeout(function(){reservado=false;aplicar({vendidos:vend,quedan:TOTAL-vend,viendo:vi,ultimos:[]})},900000)};
  function demo(){var u=[];if(k<ej.length){u.push({id:'e'+k,reserva:true,nombre:ej[k][0],lugar:ej[k][1],hace_seg:20});k++;vend++}
-  aplicar({vendidos:vend,quedan:TOTAL-vend-(reservado?1:0),mi_reserva:reservado,viendo:vi,ultimos:u});}
+  aplicar({vendidos:vend,quedan:TOTAL-vend,mi_reserva:reservado,viendo:vi,ultimos:u});}
  setInterval(function(){vi=Math.min(58,Math.max(36,vi+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));setViendo(vi)},4500);
  aplicar({vendidos:vend,viendo:42,ultimos:[]});setTimeout(function(){demo();setInterval(demo,12000)},2500);
 }else{

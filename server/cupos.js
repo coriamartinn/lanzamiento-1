@@ -146,8 +146,8 @@ async function atender(req) {
   // Quien ya pagó no cuenta dos veces: cada pago consume la reserva más vieja hecha antes de ese pago.
   const libres = [...res.values()].sort((a, b) => a - b);
   for (const k of claves) { const t = Number(k.split('/')[1]); if (libres.length && libres[0] <= t) libres.shift(); }
+  // Las reservas (clics) ya no descuentan lugares: la barra baja solo con pagos reales.
   const reservados = Math.min(e.quedan, libres.length);
-  e.quedan -= reservados;
   const ultimas = await Promise.all(claves.slice(-8).map(async (k) => ({ k, d: await store.get(k, { type: 'json' }) })));
   const ultimos = ultimas.filter((x) => x.d).map((x) => ({ id: x.k.split('/')[2], nombre: x.d.nombre, lugar: x.d.lugar, hace_seg: Math.round((ahora - x.d.ts) / 1000) })).reverse();
   // Cada reserva de otra persona también es un aviso, sin nombre: «Alguien acaba de reservar su lugar».
