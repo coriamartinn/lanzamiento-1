@@ -40,6 +40,9 @@ function estado(ventas, ahora = Date.now()) {
   const abre = quedan === 0 && i < TANDAS.length - 1 ? new Date(APERTURAS[i]).toISOString() : null;
   return { tanda: i + 1, tandas: TANDAS.length, cupo: CUPO, total, vendidos, quedan, abre };
 }
+// Ventas reales del Club ya cobradas (Central > Comprobantes, tipo Venta, Club), solo nombre de pila por confidencialidad (pedido de Walter, 17/12).
+// Se muestran de a una cada tanto como avisos, con su fecha real («hace 3 días»). No cuentan en los lugares: son altas anteriores a esta tanda.
+const HISTORIAL = [['Franco', '2026-12-14'], ['Fernando', '2026-12-13'], ['Eli', '2026-12-10'], ['Jonatan', '2026-12-07'], ['Gonzalo', '2026-12-06'], ['Ezequiel', '2026-12-03'], ['Darío', '2026-12-02'], ['Yessenia', '2026-11-29'], ['Laura', '2026-11-28'], ['Valeria', '2026-11-28'], ['Florencia', '2026-11-28'], ['Luis', '2026-11-18'], ['Emmanuel', '2026-11-16'], ['Damian', '2026-11-13'], ['Clau', '2026-11-06']];
 const RESERVA_MS = Number(process.env.CUPOS_RESERVA_MIN || 15) * 60000;
 async function reservas(store, ahora) {
   const { blobs } = await store.list({ prefix: 'r/' });
@@ -151,7 +154,8 @@ async function atender(req) {
   for (const [quien, t] of res) if (quien !== v) ultimos.push({ id: 'r' + t, reserva: true, hace_seg: Math.round((ahora - t) / 1000) });
   ultimos.sort((a, b) => a.hace_seg - b.hace_seg).splice(8);
   const clics = (await store.list({ prefix: 'clic/' })).blobs.length;
-  return json({ ...e, reservados, mi_reserva: res.has(v), viendo, clics, ultimos });
+  const historial = HISTORIAL.map(([nombre, dia]) => ({ nombre, hace_seg: Math.max(0, Math.round((ahora - Date.parse(dia + 'T12:00:00-03:00')) / 1000)) }));
+  return json({ ...e, reservados, mi_reserva: res.has(v), viendo, clics, ultimos, historial });
 }
 
 const manejar = async (req) => {

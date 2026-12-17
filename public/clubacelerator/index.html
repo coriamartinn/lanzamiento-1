@@ -335,10 +335,10 @@ function setQuedan(q,anim){q=Math.max(0,q);if(q===quedan)return;quedan=q;
  [].forEach.call(bars,function(i){i.style.width=Math.round((TOTAL-q)/TOTAL*100)+'%'});
  var t=document.querySelector('[data-cierre-titulo]');if(t)t.textContent=q===0?'SIN LUGARES AHORA':'PRECIO LANZAMIENTO';}
 var viendoAnt=0;function setViendo(n){[].forEach.call(vws,function(w){var b=w.querySelector('[data-viendo-n]');if(n>=3){if(viendoAnt&&n!==viendoAnt){b.classList.remove('mx-up','mx-down');b.classList.add(n>viendoAnt?'mx-up':'mx-down');setTimeout(function(){b.classList.remove('mx-up','mx-down')},1200)}b.textContent=n;w.hidden=false}else w.hidden=true});viendoAnt=n}
-function hace(s){return s<60?'hace instantes':s<3600?'hace '+Math.round(s/60)+' min':'hace '+Math.round(s/3600)+' h'}
+function hace(s){return s<60?'hace instantes':s<3600?'hace '+Math.round(s/60)+' min':s<86400?'hace '+Math.round(s/3600)+' h':s<172800?'ayer':'hace '+Math.floor(s/86400)+' días'}
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
 function siguiente(){if(!cola.length){mostrando=false;return}mostrando=true;var x=cola.shift();
- toast.innerHTML='<span class="mx-tlogo">Club<br>MEG</span><div><p>'+(x.mio?'<b>Te guardamos el lugar 15 minutos</b>'+(PREVIA?'<span class="mx-ej">EJEMPLO</span>':'')+'</p><small>completá el pago para asegurarlo</small></div>':x.abre?'<b>Se habilitaron más lugares</b>'+(PREVIA?'<span class="mx-ej">EJEMPLO</span>':'')+'</p><small>quedan '+x.quedan+' lugares</small></div>':(x.reserva?'<b>Alguien</b> acaba de reservar su lugar':'<b>'+esc(x.nombre)+'</b>'+(x.lugar?', de '+esc(x.lugar):'')+' se acaba de sumar al Club')+(PREVIA?'<span class="mx-ej">EJEMPLO</span>':'')+'</p><small>'+hace(x.hace_seg||0)+(x.quedan!=null?' · quedan '+x.quedan+' lugares':'')+'</small></div>');
+ toast.innerHTML='<span class="mx-tlogo">Club<br>MEG</span><div><p>'+(x.mio?'<b>Te guardamos el lugar 15 minutos</b>'+(PREVIA?'<span class="mx-ej">EJEMPLO</span>':'')+'</p><small>completá el pago para asegurarlo</small></div>':x.abre?'<b>Se habilitaron más lugares</b>'+(PREVIA?'<span class="mx-ej">EJEMPLO</span>':'')+'</p><small>quedan '+x.quedan+' lugares</small></div>':(x.reserva?'<b>Alguien</b> acaba de reservar su lugar':'<b>'+esc(x.nombre)+'</b>'+(x.lugar?', de '+esc(x.lugar):'')+(x.hist?' se sumó al Club':' se acaba de sumar al Club'))+(PREVIA?'<span class="mx-ej">EJEMPLO</span>':'')+'</p><small>'+hace(x.hace_seg||0)+(x.quedan!=null?' · quedan '+x.quedan+' lugares':'')+'</small></div>');
  toast.classList.add('on');if(x.quedan!=null)setQuedan(x.quedan,true);
  setTimeout(function(){toast.classList.remove('on');setTimeout(siguiente,3500)},5200);}
 /* Sin lugares no se puede pagar: así el tope es real. Se reactiva solo cuando abre la tanda siguiente. */
@@ -371,8 +371,10 @@ if(PREVIA){
 }else{
  var id=localStorage.getItem('mx_vid');if(!id){id=Math.random().toString(36).slice(2);localStorage.setItem('mx_vid',id)}
  alReservar=function(){fetch(FEED+(FEED.indexOf('?')<0?'?':'&')+'accion=reserva&v='+id,{method:'POST',keepalive:true}).catch(function(){reservado=false})};
- function traer(){fetch(FEED+(FEED.indexOf('?')<0?'?':'&')+'v='+id,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){ver(true);reservado=!!d.mi_reserva;aplicar(d)}).catch(function(){})}
+ function traer(){fetch(FEED+(FEED.indexOf('?')<0?'?':'&')+'v='+id,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){ver(true);reservado=!!d.mi_reserva;if(d.historial&&d.historial.length)hist=d.historial;aplicar(d)}).catch(function(){})}
  traer();setInterval(traer,15000);
+ /* Ventas reales anteriores del Club (solo nombre de pila, con su fecha real): una cada ~40 s mientras no haya otro aviso */
+ var hist=[],hi=0;setTimeout(function(){setInterval(function(){if(!hist.length||mostrando||cola.length)return;var h=hist[hi++%hist.length];cola.push({hist:1,nombre:h.nombre,hace_seg:h.hace_seg,quedan:null});siguiente()},40000)},20000);
 }
 })();
 </script><script>/* Mide el clic en el botón de pago: evento InitiateCheckout del píxel de Meta (una vez por visita) */
