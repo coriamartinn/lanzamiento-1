@@ -15,6 +15,7 @@ import { createHash } from "node:crypto";
 const DEFAULT_PIXEL_ID = "871683891257529";
 const GRAPH_VERSION = "v21.0";
 const ALLOWED_EVENTS = new Set([
+  "InitiateCheckout",
   "Subscribe",
   "Lead",
   "CompleteRegistration",

@@ -24,3 +24,9 @@ export const isMetaQualified = (revenue: string): boolean =>
 // Rutas de la thank you page según calificación.
 export const ROUTE_QUALIFIED = "/gracias";
 export const ROUTE_NOT_QUALIFIED = "/gracias-nc";
+
+// Desafío 17/12: rangos de facturación (valores de RANGOS en src/copy/desafio.ts) que cuentan
+// como "calificado" para SubmitApplication, el evento por el que se optimiza la campaña.
+// Según Walter: de $5.000.000 a $50.000.000 por mes. "Más de $50M" y "Prefiero no decirlo" no entran.
+const DESAFIO_META_QUALIFIED = ["5M-10M", "10M-30M", "30M-50M"];
+export const isDesafioMetaQualified = (rango: string): boolean => DESAFIO_META_QUALIFIED.includes(rango);

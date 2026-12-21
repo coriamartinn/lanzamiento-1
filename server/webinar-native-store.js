@@ -69,8 +69,15 @@ export function createNativeStore({databaseUrl=process.env.DATABASE_URL||process
         FROM public.webinar_native_jobs WHERE campaign_id = $1`,[campaign(campaignId)]);
       return {awaitingWorkflow:Number(row.awaiting_workflow),staleAwaitingWorkflow:Number(row.stale_awaiting_workflow),pendingDiscord:Number(row.pending_discord)};
     },
-    reserve:({campaignId,contactId,totalSetters,prioritySlot=null,excludedSlot=null})=>{
+    reserve:({campaignId,contactId,totalSetters,prioritySlot=null,excludedSlot=null,baseline=null})=>{
       const params=[campaign(campaignId),contact(contactId),integer(totalSetters,1,50,'totalSetters')];
+      if(baseline!==null) {
+        // Least-load rotation: one starting load per slot; mutually exclusive with fixed policies.
+        if(prioritySlot!==null || excludedSlot!==null) throw new TypeError('Conflicting routing policy');
+        if(!Array.isArray(baseline) || baseline.length!==totalSetters) throw new TypeError('Invalid baseline');
+        const loads=baseline.map(load=>integer(load,0,1000000,'baseline'));
+        return first('SELECT * FROM public.webinar_native_reserve_balanced($1, $2, $3, $4::integer[])',[...params,`{${loads.join(',')}}`]);
+      }
       if(prioritySlot===null && excludedSlot===null) return first('SELECT * FROM public.webinar_native_reserve($1, $2, $3)',params);
       if(prioritySlot!==null && excludedSlot!==null) throw new TypeError('Conflicting routing policy');
       return first('SELECT * FROM public.webinar_native_reserve($1, $2, $3, $4::integer, $5::integer)',[

@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { PAISES, RANGOS, telE164 } from "@/copy/desafio";
 import { submitDesafio } from "@/lib/desafio";
 import { captureAttribution } from "@/lib/attribution";
-import { trackFormSubmitted } from "@/lib/pixel";
+import { trackCheckoutStart, trackDesafioLead } from "@/lib/pixel";
+import { isDesafioMetaQualified } from "@/lib/qualification";
 
 const DESTINO = "/gracias";
 
@@ -22,6 +23,7 @@ const DesafioForm = () => {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    trackCheckoutStart();
     const nom = nombre.trim().replace(/\s+/g, " ");
     const nomOk = nom.length >= 3 && /[a-záéíóúñü]/i.test(nom);
     const e164 = telE164(pais, tel);
@@ -43,8 +45,8 @@ const DesafioForm = () => {
       setBusy(false);
       return;
     }
-    // Meta: todos los registros cuentan como calificados hasta definir prioridad por rango.
-    trackFormSubmitted(true, { name: nom, email: "", phone: e164 });
+    // Meta: Lead sale para todos; SubmitApplication solo si factura entre $5M y $50M (ver qualification.ts).
+    trackDesafioLead(isDesafioMetaQualified(fact), { name: nom, email: "", phone: e164 });
     // Se conservan las UTM en la página de gracias.
     const qs = new URLSearchParams(captureAttribution());
     navigate(qs.toString() ? `${DESTINO}?${qs}` : DESTINO);
@@ -56,7 +58,7 @@ const DesafioForm = () => {
         <span className="frame-label"><span className="frame-label__dot" aria-hidden="true" />Registro</span>
         <h2 className="form-card__title">Reservá tu lugar</h2>
       </div>
-      <form className="form-card__form" onSubmit={onSubmit} noValidate aria-busy={busy}>
+      <form className="form-card__form" onSubmit={onSubmit} onFocusCapture={trackCheckoutStart} noValidate aria-busy={busy}>
         <p className="form-note">Son 3 datos y te lleva 20 segundos.</p>
 
         <div className={bad.nom ? "bad" : ""}>

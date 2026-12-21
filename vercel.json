@@ -6,7 +6,7 @@
       "permanent": false
     }
   ],
-  "rewrites": [{ "source": "/grupo", "destination": "/api/desafio-whatsapp" }, { "source": "/api/webinar-turn", "destination": "/api/webinar-hub?action=turn" }, { "source": "/api/webinar-discord", "destination": "/api/webinar-hub?action=discord" }, { "source": "/api/webinar-native-retry", "destination": "/api/webinar-hub?action=native-retry" }, { "source": "/((?!api/).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/grupo", "destination": "/api/desafio-whatsapp" }, { "source": "/api/cupos", "destination": "/api/webinar-hub?action=cupos" }, { "source": "/api/webinar-turn", "destination": "/api/webinar-hub?action=turn" }, { "source": "/api/webinar-discord", "destination": "/api/webinar-hub?action=discord" }, { "source": "/api/webinar-native-retry", "destination": "/api/webinar-hub?action=native-retry" }, { "source": "/((?!api/).*)", "destination": "/index.html" }],
   "functions": {
     "api/webinar-discord-consumer.js": { "maxDuration": 60, "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "webinar-discord-20261126" }] },
     "api/webinar-*.js": { "maxDuration": 60 }

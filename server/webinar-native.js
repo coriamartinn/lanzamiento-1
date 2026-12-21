@@ -73,7 +73,9 @@ export function createNativeService({store,config,fetchImpl=fetch,campaignId=NAT
   async function reserveTurn(contactId,totalSetters=8) {
     const count=totalSetterCount(totalSetters);
     const contact=await getContact(contactId);
-    const job=await store.reserve({campaignId,contactId,totalSetters:count,...priorityReservation(contact,config,count)});
+    // Least-load mode (launch): one starting load per slot replaces fixed round robin.
+    const policy=config.baseline?{baseline:config.baseline}:priorityReservation(contact,config,count);
+    const job=await store.reserve({campaignId,contactId,totalSetters:count,...policy});
     if(!job) throw new Error('TURN_NOT_RESERVED');
     // The only CRM write in this service. GHL's workflow owns all follower
     // actions; no owner, follower, tags or other custom fields are sent here.

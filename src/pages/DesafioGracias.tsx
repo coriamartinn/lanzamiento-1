@@ -5,7 +5,7 @@ import Reveal from "@/components/Reveal";
 import { AGENDA, DESAFIO_START_ISO } from "@/copy/desafio";
 import { GRACIAS_ART } from "@/copy/desafioArt";
 import { communityUrl } from "@/lib/desafio";
-import { trackWhatsappClick } from "@/lib/pixel";
+import { trackGroupJoinClick, trackThanksView } from "@/lib/pixel";
 
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -45,6 +45,7 @@ const DesafioGracias = () => {
   const cd = useCountdown();
 
   useLayoutEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
+  useEffect(() => { trackThanksView(); }, []);
   useEffect(() => {
     let meta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (!meta) { meta = document.createElement("meta"); meta.name = "robots"; document.head.appendChild(meta); }
@@ -58,7 +59,7 @@ const DesafioGracias = () => {
     setError("");
     try {
       const url = await communityUrl();
-      trackWhatsappClick(true);
+      trackGroupJoinClick();
       window.location.assign(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Intentá nuevamente.");

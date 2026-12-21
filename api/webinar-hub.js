@@ -4,6 +4,7 @@
 import {createNativeHandler} from '../server/webinar-native-http.js';
 import {authorized} from '../server/webinar-routing.js';
 import {createNativeService,nativeConfig} from '../server/webinar-native.js';
+import {manejar as cuposWeb} from '../server/cupos.js';
 export const config={maxDuration:60};
 
 const turn=createNativeHandler('turn');
@@ -24,10 +25,22 @@ async function nativeRetry(req,res) {
   } catch {return res.status(503).json({error:'retry_failed'});}
 }
 
+// Contador del Club (/clubacelerator): server/cupos.js usa Request/Response estándar; acá se adapta a (req,res).
+async function cupos(req,res) {
+  const hasBody=!['GET','HEAD','OPTIONS'].includes(req.method)&&req.body!==undefined&&req.body!==null&&req.body!=='';
+  const body=hasBody?(typeof req.body==='string'?req.body:JSON.stringify(req.body)):undefined;
+  const url=new URL(req.url,'https://'+(req.headers.host||'localhost'));
+  url.searchParams.delete('action');
+  const r=await cuposWeb(new Request(url,{method:req.method,headers:{'content-type':'application/json'},body}));
+  r.headers.forEach((v,k)=>res.setHeader(k,v));
+  return res.status(r.status).send(await r.text());
+}
+
 export default function handler(req,res) {
   const action=req.query?.action;
   if(action==='turn') return turn(req,res);
   if(action==='discord') return discord(req,res);
   if(action==='native-retry') return nativeRetry(req,res);
+  if(action==='cupos') return cupos(req,res);
   return res.status(404).json({error:'not_found'});
 }
